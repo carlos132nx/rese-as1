@@ -1,0 +1,102 @@
+<!-- ReseñaSync: Sistema de Reseñas Multiplataforma para Restaurante -->
+<div id="resena-sync-container" style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 650px; margin: 0 auto; padding: 24px; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); color: #1e293b;">
+  
+  <!-- Encabezado -->
+  <div style="text-align: center; margin-bottom: 24px;">
+    <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">Escribe tu reseña una sola vez</h2>
+    <p style="margin: 6px 0 0 0; font-size: 14px; color: #64748b;">Selecciona tu puntuación, escribe tu experiencia y elígela en tu plataforma favorita.</p>
+  </div>
+
+  <!-- Selección de estrellas -->
+  <div style="margin-bottom: 20px; text-align: center;">
+    <label style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #475569; margin-bottom: 8px;">Calificación</label>
+    <div id="rs-stars-box" style="display: inline-flex; gap: 8px; font-size: 32px; cursor: pointer; user-select: none;">
+      <span data-star="1" style="color: #fbbf24;">★</span>
+      <span data-star="2" style="color: #fbbf24;">★</span>
+      <span data-star="3" style="color: #fbbf24;">★</span>
+      <span data-star="4" style="color: #fbbf24;">★</span>
+      <span data-star="5" style="color: #fbbf24;">★</span>
+    </div>
+  </div>
+
+  <!-- Campo para escribir la reseña -->
+  <div style="margin-bottom: 20px;">
+    <label for="rs-review-input" style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #475569; margin-bottom: 8px;">Tu Experiencia</label>
+    <textarea id="rs-review-input" rows="4" placeholder="¿Qué tal estuvo la comida, el servicio y el ambiente?..." style="width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 14px; outline: none; resize: vertical; line-height: 1.5; font-family: inherit;"></textarea>
+  </div>
+
+  <!-- Selección de Red / Plataforma -->
+  <div style="margin-bottom: 12px; font-size: 13px; font-weight: 600; color: #334155;">
+    Selecciona la plataforma donde deseas publicar:
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;">
+    <!-- Google Maps -->
+    <button type="button" onclick="rsPublish('google')" style="padding: 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: #1e293b; transition: background 0.2s;">
+      <span style="color: #4285f4; font-weight: 800; font-size: 16px;">G</span> Google Maps
+    </button>
+    
+    <!-- Facebook -->
+    <button type="button" onclick="rsPublish('facebook')" style="padding: 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: #1e293b; transition: background 0.2s;">
+      <span style="color: #1877f2; font-weight: 800; font-size: 16px;">f</span> Facebook
+    </button>
+
+    <!-- Instagram -->
+    <button type="button" onclick="rsPublish('instagram')" style="padding: 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: #1e293b; transition: background 0.2s;">
+      <span style="color: #e1306c; font-weight: 800; font-size: 14px;">IG</span> Instagram
+    </button>
+
+    <!-- OpenTable -->
+    <button type="button" onclick="rsPublish('opentable')" style="padding: 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: #1e293b; transition: background 0.2s;">
+      <span style="color: #da3743; font-weight: 800; font-size: 14px;">OT</span> OpenTable
+    </button>
+  </div>
+
+  <!-- Mensaje de confirmación -->
+  <div id="rs-status-box" style="display: none; text-align: center; padding: 12px; background-color: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 13px; border-radius: 10px; font-weight: 500;">
+    ✓ Reseña copiada al portapapeles. Redirigiendo a la plataforma...
+  </div>
+</div>
+
+<script>
+  // Sustituye estos enlaces con los perfiles reales de tu restaurante
+  const RS_PLATFORMS = {
+    google: 'https://maps.google.com',
+    facebook: 'https://facebook.com',
+    instagram: 'https://instagram.com',
+    opentable: 'https://opentable.com'
+  };
+
+  let rsCurrentRating = 5;
+
+  // Lógica interactiva para la selección de estrellas
+  document.querySelectorAll('#rs-stars-box span').forEach(starEl => {
+    starEl.addEventListener('click', function() {
+      rsCurrentRating = parseInt(this.getAttribute('data-star'));
+      document.querySelectorAll('#rs-stars-box span').forEach(s => {
+        const val = parseInt(s.getAttribute('data-star'));
+        s.style.color = val <= rsCurrentRating ? '#fbbf24' : '#cbd5e1';
+      });
+    });
+  });
+
+  // Copia el texto y abre el perfil oficial de la red seleccionada
+  function rsPublish(platformKey) {
+    const userText = document.getElementById('rs-review-input').value.trim();
+    const finalReview = userText || "¡Excelente comida, servicio y experiencia recomendada!";
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(finalReview);
+    }
+
+    const statusBox = document.getElementById('rs-status-box');
+    statusBox.style.display = 'block';
+
+    setTimeout(() => {
+      statusBox.style.display = 'none';
+      if (RS_PLATFORMS[platformKey]) {
+        window.open(RS_PLATFORMS[platformKey], '_blank');
+      }
+    }, 1200);
+  }
+</script>
